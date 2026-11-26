@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
 [![Platform: macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-1F1F1F.svg)](packaging/macos/build_dmg.sh)
+[![Packages](https://img.shields.io/badge/Packages-ghcr.io%2Fmanifoldor%2Fsibox-2496ED.svg)](https://github.com/manifoldor/sibox/pkgs/container/sibox)
 
 [English](README.md) | 简体中文
 
@@ -81,6 +82,14 @@ cd sibox
 uv sync
 uv run sibox doctor        # 一站式体检本机工具、Colab 登录态、SSH 公钥、Keychain 与 MCP 状态
 uv run sibox up            # 启动控制台：http://127.0.0.1:7870
+```
+
+### 方式 C：通过 Docker（GitHub Packages）运行
+
+```bash
+docker run --rm -p 127.0.0.1:7870:7870 \
+  -v sibox-data:/data \
+  ghcr.io/manifoldor/sibox:latest
 ```
 
 ### 连接算力源（无需配置开发者凭证）

@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
 [![Platform: macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-1F1F1F.svg)](packaging/macos/build_dmg.sh)
+[![Packages](https://img.shields.io/badge/Packages-ghcr.io%2Fmanifoldor%2Fsibox-2496ED.svg)](https://github.com/manifoldor/sibox/pkgs/container/sibox)
 
 English | [简体中文](README.zh-CN.md)
 
@@ -81,6 +82,14 @@ cd sibox
 uv sync
 uv run sibox doctor        # Inspect tools, Colab auth state, SSH keys, Keychain, MCP clients
 uv run sibox up            # Launch Sibox Studio at http://127.0.0.1:7870
+```
+
+### Option C: Run with Docker (GitHub Packages)
+
+```bash
+docker run --rm -p 127.0.0.1:7870:7870 \
+  -v sibox-data:/data \
+  ghcr.io/manifoldor/sibox:latest
 ```
 
 ### Connect Compute Providers
