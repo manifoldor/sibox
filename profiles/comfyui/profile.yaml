@@ -1,0 +1,63 @@
+id: comfyui
+order: 1
+name: ComfyUI 工作流
+category: 视觉与3D
+category_badge: 视频 / 图像生成
+stack: MiniMax-H3 · Flux · Wan2.1 · RealESRGAN
+summary: 视频与图像生成工作流，支持 MCP 桥接与本地尾帧/拼接/超分。
+recommended_gpu: G4
+alt_gpus: [G4, H100, A100]
+modes: [交互界面, 批处理]
+supports_batch: true
+accent_bg: "#E8F0FE"
+accent_ink: "#1A73E8"
+icon: video
+ports:
+  - local: 8188
+    remote: 8188
+    label: ComfyUI WebUI
+    primary: true
+    protocol: http
+    health_path: /system_stats
+  - local: 6006
+    remote: 6006
+    label: 显存与推理监控
+    protocol: http
+  - local: 8888
+    remote: 8888
+    label: Jupyter 文件管理
+    protocol: http
+endpoint_notes:
+  - key: MCP
+    label: comfy-mcp 本地 Agent 桥
+    value: "COMFYUI_URL=http://127.0.0.1:8188"
+params:
+  - key: quant
+    env_var: MODEL_QUANT
+    label: 量化与权重包
+    type: select
+    default: int8_convrot
+    options:
+      - value: int8_convrot
+        label: MiniMax-H3 INT8 ConvRot (推荐 · ~44GB 稳妥)
+      - value: fp8_scaled
+        label: MiniMax-H3 FP8 Scaled (H100 / 高精度)
+  - key: skip_weights
+    env_var: SKIP_WEIGHTS
+    label: 仅启动底座不下载 44GB 权重 (冒烟/手动拉模)
+    type: boolean
+    default: false
+  - key: cu130
+    env_var: UPGRADE_TORCH_CU130
+    label: 强制升级远端 PyTorch 至 cu130 (如环境默认非 cu130)
+    type: boolean
+    default: false
+highlights:
+  - aria2c 16 线程机房高速拉模
+  - 自动注入 3 套 MiniMax-H3 官方工作流
+  - 本地尾帧提取 / 拼接 / 2× 超分接力
+remote_output_dir: /content/ComfyUI/output
+bootstrap: bootstrap.sh
+batch_script: batch_run.sh
+artifact_globs: ["*.mp4", "*.png", "*.webp", "*.webm"]
+post_actions: ["提取尾帧 (接力续拍)", "加入拼接队列", "2× RealESRGAN 超分"]

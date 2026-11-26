@@ -1,0 +1,11 @@
+# Sibox LLM Serving Profile Constraints (2026.11)
+vllm>=0.6.4,<0.14
+sglang>=0.4.0,<0.7
+huggingface-hub>=0.26.0,<1.0
+hf-transfer>=0.1.8,<0.3
+open-webui>=0.5.0,<0.9
+jupyterlab>=4.2.0,<5.0
+transformers>=4.46.0,<5.5
+fastapi>=0.115.0,<1.0
+uvicorn>=0.30.0,<1.0
+pydantic>=2.8.0,<3.0

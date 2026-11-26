@@ -1,0 +1,56 @@
+id: remote-dev
+order: 5
+name: 远程开发
+category: 音频与开发
+category_badge: IDE / 沙盒
+stack: Cursor / VS Code Remote-SSH · JupyterLab · CUDA 13
+summary: 一键接入 Cursor / VS Code Remote-SSH 与 JupyterLab 开发环境。
+recommended_gpu: A100
+alt_gpus: [A100, G4, L4, T4, V6E1]
+modes: [交互开发]
+supports_batch: false
+accent_bg: "#E0F2F1"
+accent_ink: "#00695C"
+icon: terminal
+ports:
+  - local: 8888
+    remote: 8888
+    label: JupyterLab Notebook
+    primary: true
+    protocol: http
+    health_path: /api
+  - local: 6006
+    remote: 6006
+    label: 实验监控 / TensorBoard
+    protocol: http
+endpoint_notes:
+  - key: SSH
+    label: Cursor / VS Code Remote-SSH
+    value: "ssh sibox-colab"
+params:
+  - key: runtime_stack
+    env_var: SIBOX_DEV_STACK
+    label: 运行时开发栈
+    type: select
+    default: cuda_pytorch
+    options:
+      - value: cuda_pytorch
+        label: CUDA 13.0 + PyTorch + uv + tmux + ripgrep
+      - value: jax_tpu
+        label: JAX + Flax + Optax (推荐搭配 TPU v6e1)
+      - value: minimal
+        label: 极简纯净 Ubuntu 沙盒
+  - key: workspace_dir
+    env_var: SIBOX_WORKSPACE_DIR
+    label: 远端工作区目录
+    type: text
+    default: /content/workspace
+    placeholder: /content/workspace
+highlights:
+  - 自动配置 ~/.ssh/config Alias：sibox-colab
+  - 预装 uv / tmux / ripgrep / JupyterLab (:8888)
+  - 本地代码随时双向同步，算完即带走
+remote_output_dir: /content/sibox_outputs/remote-dev
+bootstrap: bootstrap.sh
+artifact_globs: ["*.ipynb", "*.py", "*.md", "*.json"]
+post_actions: ["在 Finder 中查看同步产物"]

@@ -1,0 +1,79 @@
+id: llm-finetune
+order: 3
+name: 模型微调
+category: 大模型
+category_badge: 训练 / 对齐
+stack: LLaMA-Factory · Unsloth · LoRA / QLoRA
+summary: 可视化 SFT / DPO / LoRA 训练，定时增量同步 Checkpoint。
+recommended_gpu: H100
+alt_gpus: [H100, G4, A100]
+modes: [交互微调, 批处理]
+supports_batch: true
+accent_bg: "#FEF7E0"
+accent_ink: "#B06000"
+icon: sliders
+ports:
+  - local: 7865
+    remote: 7860
+    label: LLaMA-Factory WebUI
+    primary: true
+    protocol: http
+    health_path: /
+  - local: 6006
+    remote: 6006
+    label: TensorBoard Loss 曲线
+    protocol: http
+  - local: 8888
+    remote: 8888
+    label: Jupyter 数据集与配置
+    protocol: http
+endpoint_notes:
+  - key: SYNC
+    label: Checkpoint 自动落盘
+    value: "每 10 分钟增量同步至本地 + HF Hub"
+params:
+  - key: framework
+    env_var: SIBOX_FT_FRAMEWORK
+    label: 微调框架
+    type: select
+    default: llamafactory_unsloth
+    options:
+      - value: llamafactory_unsloth
+        label: LLaMA-Factory WebUI + Unsloth 2× 加速
+      - value: unsloth
+        label: 纯 Unsloth 高效脚本环境
+      - value: trl_grpo
+        label: HuggingFace TRL (SFT / GRPO)
+  - key: base_model
+    env_var: SIBOX_FT_MODEL
+    label: 基座模型
+    type: select
+    default: Qwen/Qwen3-14B
+    options:
+      - value: Qwen/Qwen3-14B
+        label: Qwen/Qwen3-14B (QLoRA / LoRA)
+      - value: Qwen/Qwen3-32B
+        label: Qwen/Qwen3-32B (96G G4 / 80G H100)
+      - value: meta-llama/Llama-3.1-8B-Instruct
+        label: Llama-3.1-8B-Instruct
+  - key: method
+    env_var: SIBOX_FT_METHOD
+    label: 训练精度与方法
+    type: select
+    default: qlora
+    options:
+      - value: qlora
+        label: QLoRA 4-bit (LoRA r=32, alpha=64)
+      - value: lora_bf16
+        label: LoRA bf16 (满血精度)
+      - value: full_sft
+        label: Full SFT (80G+ 显存)
+highlights:
+  - 远端 7860 映射到本地 7865（零端口冲突）
+  - 定时每 10 分钟增量同步 safetensors 权重
+  - 支持跑完自动停机批处理模式
+remote_output_dir: /content/sibox_outputs/llm-finetune
+bootstrap: bootstrap.sh
+batch_script: batch_run.sh
+artifact_globs: ["*.safetensors", "*.json", "*.bin", "*.log"]
+post_actions: ["加载到大模型推理场景", "推送 Hugging Face Hub", "查看训练 Loss 指标"]

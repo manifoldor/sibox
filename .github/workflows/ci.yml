@@ -1,0 +1,54 @@
+name: Sibox CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    name: Python ${{ matrix.python-version }} (Ubuntu)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install dependencies
+        run: uv sync --python ${{ matrix.python-version }}
+      - name: Static syntax & hardcode checks
+        run: |
+          uv run python -m py_compile core/*.py providers/*.py studio/*.py mcp_server/*.py tests/*.py
+          bash -n sibox.sh menubar.sh bin/sibox-mcp profiles/*/*.sh packaging/macos/*.sh
+          node --check studio/static/i18n.js
+          node --check studio/static/viewer3d.js
+          for f in studio/static/app.js studio/static/js/*.js studio/static/js/views/*.js; do
+            node --input-type=module --check < "$f"
+          done
+      - name: Run Sibox unit & API test suite
+        env:
+          SIBOX_SECRET_BACKEND: file
+        run: uv run python -m unittest discover -s tests -v
+
+  macos-package:
+    name: macOS App & CLI Build
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Sync environment & test CLI
+        run: |
+          uv sync
+          uv run sibox version
+          uv run sibox doctor --json >/dev/null
+      - name: Build and verify Sibox.app
+        run: |
+          chmod +x packaging/macos/build_app.sh packaging/macos/build_dmg.sh
+          ./packaging/macos/build_app.sh
+          codesign --verify --deep --strict dist/Sibox.app
+      - name: Run full test suite on macOS
+        env:
+          SIBOX_SECRET_BACKEND: file
+        run: uv run python -m unittest discover -s tests -v

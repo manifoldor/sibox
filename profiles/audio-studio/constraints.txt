@@ -1,0 +1,9 @@
+# Sibox Audio Studio Profile Constraints (2026.11)
+gradio>=4.44.0,<6.0
+jupyterlab>=4.2.0,<5.0
+faster-whisper>=1.0.3,<2.0
+soundfile>=0.12.1,<0.15
+whisperx>=3.1.5,<4.0
+diffusers>=0.31.0,<0.38
+accelerate>=1.0.0,<2.0
+numpy>=1.26.4,<2.4

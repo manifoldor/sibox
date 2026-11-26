@@ -1,0 +1,69 @@
+id: robotics-sim
+order: 4
+name: 机器人仿真
+category: 具身与科研
+category_badge: 具身智能 / RL
+stack: MuJoCo / MJX · Genesis · ManiSkill3 · Viser 3D
+summary: GPU / TPU 并行物理仿真与 RL 训练，本地浏览器实时预览 3D。
+recommended_gpu: G4
+alt_gpus: [G4, V6E1, H100, V5E1]
+modes: [3D 调试, RL 批处理]
+supports_batch: true
+accent_bg: "#F3E8FD"
+accent_ink: "#7627BB"
+icon: bot
+ports:
+  - local: 8080
+    remote: 8080
+    label: Viser Web 3D 实时视图
+    primary: true
+    protocol: http
+    health_path: /
+  - local: 6006
+    remote: 6006
+    label: Reward / Success TensorBoard
+    protocol: http
+  - local: 8888
+    remote: 8888
+    label: JupyterLab / URDF 编辑器
+    protocol: http
+endpoint_notes:
+  - key: OUT
+    label: 策略权重与评估视频
+    value: "自动录制 MP4 回放与策略 ckpt 拉回产物库"
+params:
+  - key: sim_engine
+    env_var: SIBOX_SIM_ENGINE
+    label: 仿真物理引擎
+    type: select
+    default: mujoco_mjx
+    options:
+      - value: mujoco_mjx
+        label: MuJoCo + MJX + Brax (GPU & TPU 高并发 RL)
+      - value: genesis
+        label: Genesis 物理引擎 (刚体/流体/可微光学)
+      - value: maniskill3
+        label: ManiSkill3 (GPU 并行视觉操作基准)
+      - value: lerobot
+        label: LeRobot (ACT / Diffusion Policy 训练)
+  - key: sim_task
+    env_var: SIBOX_SIM_TASK
+    label: 默认场景任务
+    type: select
+    default: franka_reach
+    options:
+      - value: franka_reach
+        label: Franka Panda 桌面抓取 / Reach (4096 并行 env)
+      - value: go2_loco
+        label: Unitree Go2 四足步态 PPO
+      - value: aloha_eval
+        label: ALOHA 双臂策略训练与回放
+highlights:
+  - 原生支持 GPU 与 Google TPU v6e1/v5e1 加速
+  - Viser (:8080) 零 VNC 实时 3D 渲染推送至本地浏览器
+  - 支持无人值守并行 RL 训练与评估视频自动导出
+remote_output_dir: /content/sibox_outputs/robotics-sim
+bootstrap: bootstrap.sh
+batch_script: batch_run.sh
+artifact_globs: ["*.mp4", "*.pt", "*.onnx", "*.json"]
+post_actions: ["回放策略轨迹指标", "导出 ONNX 推理权重"]

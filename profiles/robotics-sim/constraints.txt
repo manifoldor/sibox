@@ -1,0 +1,11 @@
+# Sibox Robotics Sim Profile Constraints (2026.11)
+viser>=0.2.0,<1.0
+mujoco>=3.2.0,<4.0
+mujoco-mjx>=3.2.0,<4.0
+brax>=0.11.0,<0.15
+jax>=0.4.33,<0.8
+tensorboard>=2.17.0,<3.0
+jupyterlab>=4.2.0,<5.0
+numpy>=1.26.4,<2.4
+imageio>=2.35.0,<3.0
+imageio-ffmpeg>=0.5.1,<1.0

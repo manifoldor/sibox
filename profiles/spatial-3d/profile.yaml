@@ -1,0 +1,65 @@
+id: spatial-3d
+order: 7
+name: 3D 重建与生成
+category: 视觉与3D
+category_badge: 3DGS / 资产
+stack: 3DGS (gsplat) · TRELLIS · Hunyuan3D 2.0
+summary: 单图或多视角重建 3DGS 与 PBR Mesh，导出 .glb / .ply。
+recommended_gpu: G4
+alt_gpus: [G4, H100, A100]
+modes: [交互预览, 批处理]
+supports_batch: true
+accent_bg: "#E8EAF6"
+accent_ink: "#3949AB"
+icon: cube
+ports:
+  - local: 7007
+    remote: 7007
+    label: Nerfstudio / Viser 3D Viewer
+    primary: true
+    protocol: http
+    health_path: /
+  - local: 7862
+    remote: 7862
+    label: TRELLIS / 3D 生成 WebUI
+    protocol: http
+  - local: 8888
+    remote: 8888
+    label: Jupyter 资产与纹理目录
+    protocol: http
+endpoint_notes:
+  - key: OUT
+    label: 3D 资产导出
+    value: ".glb / .ply / 360° 环绕预览视频"
+params:
+  - key: spatial_pipeline
+    env_var: SIBOX_3D_PIPELINE
+    label: 3D 重建 / 生成管线
+    type: select
+    default: gsplat
+    options:
+      - value: gsplat
+        label: gsplat + Nerfstudio (视频重建 3D Gaussian Splatting)
+      - value: trellis
+        label: TRELLIS (单图生成结构化 3D Mesh + 高斯)
+      - value: hunyuan3d
+        label: Hunyuan3D 2.0 (白模 + PBR 高清纹理)
+  - key: export_format
+    env_var: SIBOX_3D_FORMAT
+    label: 资产导出规范
+    type: select
+    default: glb_ply
+    options:
+      - value: glb_ply
+        label: .glb (PBR 材质) + .ply 高斯点云
+      - value: ply_video
+        label: 仅 .ply + 360° 环绕预览 MP4
+highlights:
+  - Viser (:7007) WebGL 实时推流点云与 Mesh
+  - CUDA 13 原生算子高速 3DGS 优化
+  - 导出资产自动入库并在 Sibox 检查器预览
+remote_output_dir: /content/sibox_outputs/spatial-3d
+bootstrap: bootstrap.sh
+batch_script: batch_run.sh
+artifact_globs: ["*.ply", "*.glb", "*.obj", "*.mp4"]
+post_actions: ["导出压缩版 .glb", "渲染 360° 环绕视频"]

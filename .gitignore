@@ -1,0 +1,24 @@
+# Virtual environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local runtime state, secrets, SQLite DB, logs, and downloaded artifacts
+data/
+logs/
+artifacts/
+*.db
+*.db-wal
+*.db-shm
+.secrets.json
+.api_token
+
+# Compiled binaries & macOS artifacts
+bin/sibox-menubar
+dist/
+build/
+*.egg-info/
+.DS_Store
+*.log
+*.zip

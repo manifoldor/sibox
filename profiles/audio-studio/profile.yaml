@@ -1,0 +1,73 @@
+id: audio-studio
+order: 6
+name: 音频工坊
+category: 音频与开发
+category_badge: 语音 / 音乐
+stack: WhisperX · CosyVoice 2 · F5-TTS · ACE-Step
+summary: 高精度语音转写字幕、声音克隆配音与 AI 音乐生成。
+recommended_gpu: L4
+alt_gpus: [L4, G4, T4]
+modes: [交互界面, 批处理]
+supports_batch: true
+accent_bg: "#FCE8E6"
+accent_ink: "#C5221F"
+icon: audio
+ports:
+  - local: 7861
+    remote: 7861
+    label: Audio Studio WebUI
+    primary: true
+    protocol: http
+    health_path: /
+  - local: 8888
+    remote: 8888
+    label: Jupyter 音频批处理目录
+    protocol: http
+endpoint_notes:
+  - key: OUT
+    label: 输出自动归档
+    value: "wav / mp3 / srt 自动拉回产物库"
+params:
+  - key: audio_engine
+    env_var: SIBOX_AUDIO_ENGINE
+    label: 核心音频引擎
+    type: select
+    default: whisperx
+    options:
+      - value: whisperx
+        label: WhisperX / faster-whisper Large-v3 (转写 + SRT)
+      - value: f5_tts
+        label: CosyVoice 2 / F5-TTS (声音克隆与配音)
+      - value: ace_step
+        label: ACE-Step / YuE (AI 音乐生成)
+  - key: model_size
+    env_var: SIBOX_AUDIO_MODEL
+    label: 转写 / 生成模型规格
+    type: select
+    default: large-v3
+    options:
+      - value: large-v3
+        label: large-v3 (高精度多语种)
+      - value: medium
+        label: medium (极速低显存)
+  - key: language
+    env_var: SIBOX_AUDIO_LANG
+    label: 默认识别语言
+    type: select
+    default: zh
+    options:
+      - value: zh
+        label: 中文 (zh)
+      - value: en
+        label: 英文 (en)
+      - value: auto
+        label: 自动检测
+highlights:
+  - L4 低费率 (1.96 CU/hr) 极速跑批转写与配音
+  - 生成 .wav + .srt 字幕文件自动拉回产物库
+  - 与 ComfyUI 视频接力互补配音
+remote_output_dir: /content/sibox_outputs/audio-studio
+bootstrap: bootstrap.sh
+batch_script: batch_run.sh
+artifact_globs: ["*.wav", "*.mp3", "*.srt", "*.json"]
+post_actions: ["查看 .srt 字幕", "送入 ComfyUI 配音合成"]

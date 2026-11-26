@@ -1,0 +1,85 @@
+id: llm-serve
+order: 2
+name: 大模型推理
+category: 大模型
+category_badge: OpenAI API
+stack: vLLM · SGLang · OpenAI API · Open WebUI
+summary: 部署 vLLM / SGLang，提供本地 OpenAI 兼容 /v1 接口与 WebUI。
+recommended_gpu: G4
+alt_gpus: [G4, H100, A100]
+modes: [交互 API, 压测]
+supports_batch: true
+accent_bg: "#E6F4EA"
+accent_ink: "#137333"
+icon: cpu
+ports:
+  - local: 8000
+    remote: 8000
+    label: OpenAI 兼容 API (/v1)
+    primary: true
+    protocol: http
+    health_path: /v1/models
+    url_suffix: /v1
+  - local: 3000
+    remote: 3000
+    label: Open WebUI 对话界面
+    protocol: http
+  - local: 8888
+    remote: 8888
+    label: Jupyter 文件与压测
+    protocol: http
+endpoint_notes:
+  - key: ENV
+    label: 本地 Agent API 变量
+    value: "OPENAI_BASE_URL=http://127.0.0.1:8000/v1"
+params:
+  - key: engine
+    env_var: SIBOX_SERVE_ENGINE
+    label: 推理引擎
+    type: select
+    default: vllm
+    options:
+      - value: vllm
+        label: vLLM (PagedAttention + Prefix Cache)
+      - value: sglang
+        label: SGLang (RadixAttention + 结构化输出)
+  - key: model
+    env_var: SIBOX_LLM_MODEL
+    label: 开源模型 Repo
+    type: select
+    default: Qwen/Qwen3-32B-FP8
+    options:
+      - value: Qwen/Qwen3-32B-FP8
+        label: Qwen/Qwen3-32B-FP8 (~34GB)
+      - value: deepseek-ai/DeepSeek-R1-Distill-Qwen-32B
+        label: DeepSeek-R1-Distill-Qwen-32B
+      - value: Qwen/Qwen2.5-Coder-32B-Instruct-AWQ
+        label: Qwen2.5-Coder-32B-Instruct-AWQ
+      - value: meta-llama/Llama-3.3-70B-Instruct
+        label: Llama-3.3-70B (96G 量化 / 需 HF_TOKEN)
+  - key: max_len
+    env_var: SIBOX_MAX_MODEL_LEN
+    label: 最大上下文长度
+    type: select
+    default: "32768"
+    options:
+      - value: "16384"
+        label: 16K 上下文 (省显存高并发)
+      - value: "32768"
+        label: 32K 上下文 (均衡推荐)
+      - value: "65536"
+        label: 64K 长上下文 (96G G4)
+  - key: enable_webui
+    env_var: SIBOX_ENABLE_WEBUI
+    label: 同时启动 Open WebUI (:3000)
+    type: boolean
+    default: false
+highlights:
+  - 单机暴露标准 OpenAI /v1/models & /chat/completions
+  - 支持本地 Antigravity / Cursor / Python SDK 直连
+  - 支持 PagedAttention 长上下文并发推理
+remote_output_dir: /content/sibox_outputs/llm-serve
+bootstrap: bootstrap.sh
+batch_script: batch_run.sh
+artifact_globs: ["*.jsonl", "*.json", "*.md"]
+post_actions: ["查看吞吐压测报告", "导出 JSONL 对话日志"]

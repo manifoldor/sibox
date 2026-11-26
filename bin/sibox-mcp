@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+VENV_PY=""
+for cand in \
+  "${SIBOX_VENV_DIR:-}/bin/python" \
+  "$ROOT_DIR/.venv/bin/python" \
+  "${HOME}/Library/Application Support/Sibox/venv/bin/python"; do
+  if [[ -n "$cand" && -x "$cand" ]]; then
+    VENV_PY="$cand"
+    break
+  fi
+done
+
+if [[ -z "$VENV_PY" ]]; then
+  echo "[sibox-mcp] Missing virtualenv; run uv sync in $ROOT_DIR or launch Sibox.app first" >&2
+  exit 1
+fi
+
+export PYTHONPATH="$ROOT_DIR${PYTHONPATH:+:$PYTHONPATH}"
+exec "$VENV_PY" -m mcp_server.server "$@"
